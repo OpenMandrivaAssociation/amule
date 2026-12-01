@@ -1,10 +1,7 @@
-Clang -Werror=inconsistent-missing-override requires every overriding
-method to be marked once a class marks any (wxDECLARE_EVENT_TABLE does).
-Mark the ones the 3.1.0 headers left plain. aarch64 678685.
 diff -Nurp a/src/MuleNotebook.h b/src/MuleNotebook.h
---- a/src/MuleNotebook.h	2026-09-21 12:05:20.000000000 +0200
-+++ b/src/MuleNotebook.h	2026-10-19 07:26:57.047718295 +0200
-@@ -80,7 +80,7 @@ public:
+--- a/src/MuleNotebook.h	2026-10-28 12:48:49.000000000 +0100
++++ b/src/MuleNotebook.h	2026-12-01 17:36:14.627174662 +0100
+@@ -81,7 +81,7 @@ public:
  	/**
  	 * Deletes every page, triggering an event for each.
  	 */
@@ -14,9 +11,9 @@ diff -Nurp a/src/MuleNotebook.h b/src/MuleNotebook.h
  	/**
  	 * Enables or disables the display of a popup menu.
 diff -Nurp a/src/MuleTrayIcon.h b/src/MuleTrayIcon.h
---- a/src/MuleTrayIcon.h	2026-09-21 12:05:20.000000000 +0200
-+++ b/src/MuleTrayIcon.h	2026-10-19 07:28:48.302795014 +0200
-@@ -125,7 +125,7 @@ private:
+--- a/src/MuleTrayIcon.h	2026-10-28 12:48:49.000000000 +0100
++++ b/src/MuleTrayIcon.h	2026-12-01 17:36:14.627255003 +0100
+@@ -136,7 +136,7 @@ private:
  	GtkWidget *m_menu;
  	int m_lastIconState;
  #else
@@ -26,9 +23,9 @@ diff -Nurp a/src/MuleTrayIcon.h b/src/MuleTrayIcon.h
  
  	void SwitchShow(wxTaskBarIconEvent &);
 diff -Nurp a/src/amule-remote-gui.h b/src/amule-remote-gui.h
---- a/src/amule-remote-gui.h	2026-09-21 12:05:20.000000000 +0200
-+++ b/src/amule-remote-gui.h	2026-10-19 07:28:48.473021050 +0200
-@@ -942,11 +942,11 @@ class CamuleRemoteGuiApp : public wxApp,
+--- a/src/amule-remote-gui.h	2026-10-28 12:48:49.000000000 +0100
++++ b/src/amule-remote-gui.h	2026-12-01 17:36:14.628053823 +0100
+@@ -1010,11 +1010,11 @@ class CamuleRemoteGuiApp : public wxApp,
  	// upgraded and restarted meanwhile, so the version on screen can go stale.
  	void UpdateCoreVersionIndicator();
  
@@ -43,7 +40,7 @@ diff -Nurp a/src/amule-remote-gui.h b/src/amule-remote-gui.h
  
  	// Catch alternate quit paths (macOS Dock right-click -> Quit) so the ShutDown + OnExit
  	// cleanup (list-control SaveSettings, wxConfig flush) runs even when wx skips OnExit.
-@@ -958,7 +958,7 @@ class CamuleRemoteGuiApp : public wxApp,
+@@ -1026,7 +1026,7 @@ class CamuleRemoteGuiApp : public wxApp,
  	// Print a libbfd/addr2line-resolved backtrace on fatal signal. Mirrors
  	// CamuleApp::OnFatalException so amulegui crashes (#692) produce the same symbolicated
  	// trace amule(d) already emit.
@@ -52,7 +49,7 @@ diff -Nurp a/src/amule-remote-gui.h b/src/amule-remote-gui.h
  #endif
  
  	// Likewise for assertions, which until now amulegui alone dropped: the wxWidgets dialog
-@@ -967,10 +967,9 @@ class CamuleRemoteGuiApp : public wxApp,
+@@ -1035,23 +1035,22 @@ class CamuleRemoteGuiApp : public wxApp,
  	// reason CamuleApp's copy is: distro wx packages keep wxDEBUG_LEVEL=1, so release builds
  	// assert too.
  	//
@@ -65,7 +62,23 @@ diff -Nurp a/src/amule-remote-gui.h b/src/amule-remote-gui.h
  
  #ifdef __WXMAC__
  	// Restore the main window when the user clicks the Dock icon while no window is visible.
-@@ -1023,7 +1022,7 @@ public:
+ 	// Mirrors CamuleGuiApp; both hand off to CamuleDlg::RestoreMainWindow().
+-	virtual void MacReopenApp();
++	virtual void MacReopenApp() override;
+ 
+ 	// Finder "Open With" / double-click on a .emulecollection, and ed2k:// / magnet: clicks.
+ 	// Both queue into the ED2KLinks file rather than touching downloadqueue, which here does
+ 	// not exist until the EC connection is up -- Startup() drains the file once that happens.
+ 	// Mirrors CamuleGuiApp (amule-gui.cpp); see the notes there on which handler actually
+ 	// receives the URL event.
+-	virtual void MacOpenFiles(const wxArrayString &fileNames);
+-	virtual void MacOpenURL(const wxString &url);
++	virtual void MacOpenFiles(const wxArrayString &fileNames) override;
++	virtual void MacOpenURL(const wxString &url) override;
+ #endif
+ 
+ 	void OnPollTimer(wxTimerEvent &evt);
+@@ -1094,7 +1093,7 @@ public:
  
  	bool CopyTextToClipboard(wxString strText);
  
@@ -75,9 +88,9 @@ diff -Nurp a/src/amule-remote-gui.h b/src/amule-remote-gui.h
  	void ShutDown(wxCloseEvent &evt);
  
 diff -Nurp a/src/amule.h b/src/amule.h
---- a/src/amule.h	2026-09-21 12:05:20.000000000 +0200
-+++ b/src/amule.h	2026-10-19 07:27:14.631923770 +0200
-@@ -683,13 +683,13 @@ protected:
+--- a/src/amule.h	2026-10-28 12:48:49.000000000 +0100
++++ b/src/amule.h	2026-12-01 17:36:14.629000306 +0100
+@@ -730,13 +730,13 @@ protected:
  class CamuleGuiApp : public CamuleApp, public CamuleGuiBase
  {
  
@@ -97,16 +110,37 @@ diff -Nurp a/src/amule.h b/src/amule.h
  
  	// Catch alternate quit paths (macOS Dock right-click → Quit)
  	// so we can run ShutDown cleanup even when wxApp skips OnExit.
-@@ -714,7 +714,7 @@ class CamuleGuiApp : public CamuleApp, p
+@@ -747,17 +747,17 @@ class CamuleGuiApp : public CamuleApp, p
+ 	// Restore the main window on a Dock-icon click while no aMule window is visible.
+ 	// wxApp::MacReopenApp does nothing for a hidden frame, so HideOnClose would hide it for
+ 	// good.
+-	virtual void MacReopenApp();
++	virtual void MacReopenApp() override;
+ 
+ 	// Finder "Open With" / double-click on a .emulecollection, and Dock drops. wx defers the
+ 	// launch event until after OnInit returns, so the config dir is always set by then.
+-	virtual void MacOpenFiles(const wxArrayString &fileNames);
++	virtual void MacOpenFiles(const wxArrayString &fileNames) override;
+ 
+ 	// ed2k:// and magnet: clicks. A safety net, not the usual path: in practice the kAEGetURL
+ 	// handler in ProtocolHandlerManager_mac.mm receives these. wxNSAppController registers for
+ 	// the same event and -setEventHandler: replaces per (class, id), so which one is live
+ 	// depends on load order; either way the URL is queued exactly once.
+-	virtual void MacOpenURL(const wxString &url);
++	virtual void MacOpenURL(const wxString &url) override;
  #endif
  
- public:
+ 	void BeginShutdownStatus();
+@@ -769,7 +769,7 @@ public:
+ 	void UpdateShutdownStatus(const wxString &status);
+ 	void FinishShutdownStatus();
+ 
 -	virtual int ShowAlert(wxString msg, wxString title, int flags);
 +	virtual int ShowAlert(wxString msg, wxString title, int flags) override;
  
  	void ShutDown(wxCloseEvent &evt);
  
-@@ -740,20 +740,20 @@ extern CamuleGuiApp *theApp;
+@@ -795,22 +795,22 @@ extern CamuleGuiApp *theApp;
  class CamuleDaemonApp : public CamuleApp
  {
  private:
@@ -126,6 +160,8 @@ diff -Nurp a/src/amule.h b/src/amule.h
 +	virtual bool Initialize(int &argc_, wxChar **argv_) override;
  
  public:
+ 	CamuleDaemonApp();
+ 
  	bool CopyTextToClipboard(wxString strText);
  
 -	virtual int ShowAlert(wxString msg, wxString title, int flags);
@@ -134,8 +170,8 @@ diff -Nurp a/src/amule.h b/src/amule.h
  	wxDECLARE_EVENT_TABLE();
  };
 diff -Nurp a/src/webserver/src/WebInterface.h b/src/webserver/src/WebInterface.h
---- a/src/webserver/src/WebInterface.h	2026-09-21 12:05:20.000000000 +0200
-+++ b/src/webserver/src/WebInterface.h	2026-10-19 07:28:48.422644810 +0200
+--- a/src/webserver/src/WebInterface.h	2026-10-28 12:48:49.000000000 +0100
++++ b/src/webserver/src/WebInterface.h	2026-12-01 17:36:14.629169428 +0100
 @@ -41,17 +41,17 @@ class CamulewebApp : public CaMuleExtern
  	class CWebServerBase *m_webserver;
  
@@ -161,7 +197,7 @@ diff -Nurp a/src/webserver/src/WebInterface.h b/src/webserver/src/WebInterface.h
  
  	// class data
  	wxString m_TemplateName;
-@@ -69,18 +69,18 @@ public:
+@@ -70,18 +70,18 @@ public:
  	bool m_TemplateOk;
  
  public:

@@ -3,7 +3,7 @@
 
 Summary:	File sharing client compatible with eDonkey
 Name:		amule
-Version:	3.1.0
+Version:	3.2.0
 Release:	1
 License:	GPLv2+
 Group:		Networking/File transfer
@@ -67,6 +67,7 @@ following platforms: Linux, *BSD and MacOS X.
 %{_miconsdir}/%{name}.png
 %{_iconsdir}/hicolor/*x*/apps/org.amule.aMule.png
 %{_iconsdir}/hicolor/scalable/apps/org.amule.aMule.svg
+%{_iconsdir}/hicolor/scalable/apps/org.amule.aMule-tray-*.svg
 %{_iconsdir}/hicolor/*/mimetypes/application-x-emule-collection.*
 %{_datadir}/mime/packages/org.amule.aMule.xml
 %{_iconsdir}/%{name}.png
@@ -89,7 +90,7 @@ update-alternatives --remove ed2k %{_bindir}/ed2k-%{name}
 %package commandline
 Summary:	File sharing client compatible with eDonkey
 Group:		Networking/File transfer
-Requires:	amule = %{version}-%{release}
+Requires:	amule = %{EVRD}
 
 %description commandline
 aMule is an easy to use multi-platform client for ED2K Peer-to-Peer
@@ -113,7 +114,7 @@ This is the command line tool to control aMule remotely (or locally:).
 %package webserver
 Summary:	File sharing client compatible with eDonkey
 Group:		Networking/File transfer
-Requires:	amule = %{version}-%{release}
+Requires:	amule = %{EVRD}
 
 %description webserver
 aMule is an easy to use multi-platform client for ED2K Peer-to-Peer
@@ -126,8 +127,11 @@ This is the webserver to control aMule remotely (or locally:).
 %files webserver 
 #-f %{name}web.lang
 %{_bindir}/%{name}web
+%{_bindir}/amuleapi
 %{_datadir}/amule/webserver/*
+%{_datadir}/amule/amuleapi-static
 %{_mandir}/man1/amuleweb.1*
+%{_mandir}/man1/amuleapi.1*
 
 #----------------------------------------------------------------------------
 
@@ -154,7 +158,7 @@ sed -i 's|unset (\${CMAKE_REQUIRED_LIBRARIES})|#unset (\${CMAKE_REQUIRED_LIBRARI
 	-DBUILD_DAEMON=ON      \
 	-DENABLE_IP2COUNTRY=ON \
 	-DBUILD_FILEVIEW=ON    \
-	-DBUILD_XAS=ON         \
+	-DBUILD_AMULEAPI=ON    \
 	-G Ninja
 %ninja_build
 
