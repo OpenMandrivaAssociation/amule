@@ -4,7 +4,7 @@
 Summary:	File sharing client compatible with eDonkey
 Name:		amule
 Version:	3.2.0
-Release:	1
+Release:	2
 License:	GPLv2+
 Group:		Networking/File transfer
 Url:		https://amule-org.github.io/
